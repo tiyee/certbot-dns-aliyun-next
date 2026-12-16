@@ -47,7 +47,11 @@ class AliCloudDNSClient:
         return body
 
     def list_zones(self) -> list[str]:
-        zones = []
+        return list(self.list_zone_nameservers())
+
+    def list_zone_nameservers(self) -> dict[str, tuple[str, ...]]:
+        """Keep the assigned authoritative servers from the same discovery pages."""
+        zones = {}
         page = 1
         while True:
             body = self._call(
@@ -55,7 +59,9 @@ class AliCloudDNSClient:
                 models.DescribeDomainsRequest(page_number=page, page_size=self.page_size),
             )
             items = (body.domains.domain if body.domains else None) or []
-            zones.extend(item.domain_name for item in items)
+            for item in items:
+                servers = item.dns_servers.dns_server if item.dns_servers else None
+                zones[item.domain_name] = tuple(servers or ())
             if body.total_count is None or (not items and page * self.page_size < body.total_count):
                 raise errors.PluginError("Aliyun DNS returned an incomplete zone list")
             if page * self.page_size >= body.total_count:

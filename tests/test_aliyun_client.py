@@ -52,6 +52,21 @@ def test_all_zone_pages(client):
     ]
 
 
+def test_nameservers_come_from_zone_pages(client):
+    first = zones(["example.com", "example.net"], 3)
+    second = zones(["sub.example.com"], 3)
+    first.body.domains.domain[0].from_map(
+        {"DnsServers": {"DnsServer": ["ns1.alidns.com", "ns2.alidns.com"]}}
+    )
+    second.body.domains.domain[0].from_map({"DnsServers": {"DnsServer": ["ns3.alidns.com"]}})
+    client.client.describe_domains_with_options.side_effect = [first, second]
+    assert client.list_zone_nameservers() == {
+        "example.com": ("ns1.alidns.com", "ns2.alidns.com"),
+        "example.net": (),
+        "sub.example.com": ("ns3.alidns.com",),
+    }
+
+
 def test_all_record_pages_and_exact_host_filter(client):
     call = client.client.describe_domain_records_with_options
     call.side_effect = [

@@ -1,5 +1,9 @@
 # 更新记录
 
+## 2.0.3
+
+- 全部挑战写入后直接查询阿里云分配的权威 DNS，确认所有 TXT 验证值可见后提前结束等待。`--dns-aliyun-next-propagation-seconds` 改为整批等待上限，默认 30 秒，设为 `0` 跳过检查，无需新增 RAM 权限。
+
 ## 2.0.2
 
 - 支持 Python 3.15 搭配 Certbot 4 和 5，tox-uv 和 CI 扩展至 18 组 wheel 兼容测试。
