@@ -21,7 +21,11 @@ def client(monkeypatch):
 @pytest.fixture
 def helper(monkeypatch):
     cloud = Mock(spec=AliCloudDNSClient)
-    cloud.list_zones.return_value = ["example.com", "example.co.uk", "sub.example.co.uk"]
+    cloud.list_zone_nameservers.return_value = {
+        "example.com": ("ns1.alidns.com", "ns2.alidns.com"),
+        "example.co.uk": ("ns3.alidns.com",),
+        "sub.example.co.uk": ("ns4.alidns.com",),
+    }
     cloud.get_domain_records.return_value = []
     cloud.add_domain_record.side_effect = ["101", "102", "103"]
     monkeypatch.setattr(

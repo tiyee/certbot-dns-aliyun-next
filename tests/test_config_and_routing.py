@@ -33,11 +33,14 @@ def test_longest_managed_zone_and_cached_discovery(helper):
     assert helper._get_domain_from_record_name("_acme-challenge.other.example.co.uk") == (
         "example.co.uk"
     )
-    helper.client.list_zones.assert_called_once()
+    helper.client.list_zone_nameservers.assert_called_once()
 
 
 def test_failed_discovery_can_be_retried(helper):
-    helper.client.list_zones.side_effect = [errors.PluginError("denied"), ["example.com"]]
+    helper.client.list_zone_nameservers.side_effect = [
+        errors.PluginError("denied"),
+        {"example.com": ()},
+    ]
     with pytest.raises(errors.PluginError):
         helper._get_domain_from_record_name("_acme-challenge.example.com")
     assert helper._zones is None
@@ -83,11 +86,14 @@ dns_aliyun_next_security_token = session
     assert authenticator.credentials.conf("access_key_id") == "id"
     assert authenticator.conf("credentials") == str(path)
     factory.assert_called_once_with("id", "secret", "cn-shanghai", security_token="session")
-    factory.return_value.list_zones.return_value = ["Example.co.uk.", "sub.example.co.uk"]
+    factory.return_value.list_zone_nameservers.return_value = {
+        "Example.co.uk.": (),
+        "sub.example.co.uk": (),
+    }
     assert saved._get_domain_from_record_name("_acme-challenge.sub.example.co.uk") == (
         "sub.example.co.uk"
     )
-    factory.return_value.list_zones.assert_called_once()
+    factory.return_value.list_zone_nameservers.assert_called_once()
 
 
 def test_legacy_credentials_defaults(tmp_path, authenticator, monkeypatch):
